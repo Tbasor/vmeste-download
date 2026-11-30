@@ -10,6 +10,38 @@
 <meta property="og:description" content="Для компьютера, телефона и телевизора. В браузере работает без установки.">
 <meta property="og:image" content="icon.png">
 <link rel="icon" href="icon.png">
+<script>
+  // Russian or English (the texts' English is in data-en, see the script at the end). The language:
+  // ?lang= in the link (the site and the apps pass theirs), else the one chosen here before, else
+  // Russian where people read Russian and English for everyone else. An English page stays hidden
+  // until its texts are put, so it never shows Russian for a moment.
+  (function () {
+    var l = null, named = false;
+    try {
+      var u = new URL(location.href), q = u.searchParams.get('lang');
+      if (q === 'ru' || q === 'en') {
+        l = q;
+        u.searchParams.delete('lang'); // (not passed on with the address)
+        history.replaceState(null, '', u.href);
+        localStorage.setItem('wt-lang', q);
+      } else l = localStorage.getItem('wt-lang');
+    } catch (e) {}
+    if (l === 'ru' || l === 'en') named = true;
+    else {
+      var n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'], ru = false;
+      for (var i = 0; i < n.length; i++) if (/^ru/i.test(n[i])) ru = true;
+      l = ru || /^(be|uk|kk|ky|uz|tg|hy|az|tk)/i.test(n[0]) ? 'ru' : 'en';
+    }
+    window.vmesteLang = l;
+    window.vmesteLangNamed = named;
+    if (l === 'en') {
+      var h = document.documentElement;
+      h.lang = 'en';
+      h.className += ' lang-wait';
+      setTimeout(function () { h.classList.remove('lang-wait'); }, 3000);
+    }
+  })();
+</script>
 <style>
   /* The same type and colours as vmeste.red: black, warm greys, one red button. No animations. */
   @font-face { font-family: "Onest"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(onest-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -26,6 +58,9 @@
   .wordmark { font: 900 24px/1 "Unbounded", "Onest", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--red); text-decoration: none; }
   .top-link { font-size: 14px; color: var(--muted); text-decoration: none; }
   .top-link:hover { color: #fff; }
+  .top-links { display: flex; align-items: center; }
+  .top-links .top-link { margin-left: 22px; }
+  .lang-wait body { visibility: hidden; }
 
   .hero { padding: 40px 0 56px; max-width: 760px; }
   .eyebrow { margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
@@ -120,102 +155,105 @@
 <div class="wrap">
   <header class="top">
     <a class="wordmark" href="https://vmeste.red/">Вместе</a>
-    <a class="top-link" href="https://vmeste.red/">Открыть в браузере →</a>
+    <span class="top-links">
+      <a class="top-link" id="lang-switch" href="?lang=en">English</a>
+      <a class="top-link" href="https://vmeste.red/" data-en="Open in browser →">Открыть в браузере →</a>
+    </span>
   </header>
 
   <div class="hero">
-    <p class="eyebrow">Приложения</p>
-    <h1>«Вместе» для компьютера, телефона и телевизора</h1>
-    <p class="lead">Смотреть с друзьями можно прямо в браузере — ставить ничего не нужно. Приложение пригодится, если хотите показать фильм со своего компьютера или смотреть на телевизоре.</p>
+    <p class="eyebrow" data-en="Apps">Приложения</p>
+    <h1 data-en="Vmeste for your computer, phone and TV">«Вместе» для компьютера, телефона и телевизора</h1>
+    <p class="lead" data-en="You can watch with friends right in the browser, with nothing to install. The apps are for showing a movie from your own computer or watching on a TV.">Смотреть с друзьями можно прямо в браузере — ставить ничего не нужно. Приложение пригодится, если хотите показать фильм со своего компьютера или смотреть на телевизоре.</p>
     <div class="hero-acts">
       <a class="primary" id="primary" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-AppleSilicon.dmg">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
         <span id="primary-label">Скачать для Mac (M1–M5)</span>
       </a>
-      <a class="second" id="second" href="https://vmeste.red/">Открыть в браузере</a>
+      <a class="second" id="second" href="https://vmeste.red/" data-en="Open in browser">Открыть в браузере</a>
     </div>
     <p class="sub" id="sub">macOS 13 и новее · <a id="other-arch" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-Intel.dmg">у меня Mac с Intel</a> · <a href="#all">все версии</a></p>
   </div>
 
   <main id="all">
     <section id="choose">
-      <h2>Что вам нужно</h2>
-      <p class="sec-lead">Четыре частых случая — и что для каждого поставить.</p>
+      <h2 data-en="What do you need?">Что вам нужно</h2>
+      <p class="sec-lead" data-en="Four common cases, and what to install for each.">Четыре частых случая — и что для каждого поставить.</p>
       <div class="grid g2">
         <div class="want" id="card-web">
-          <p class="q">Смотреть YouTube, VK Видео или стрим и разговаривать</p>
-          <p class="a"><b>Ничего ставить не нужно.</b> Комната открывается в браузере — на компьютере и на телефоне. Друзья заходят по ссылке.</p>
-          <a class="go" href="https://vmeste.red/">Открыть vmeste.red</a>
+          <p class="q" data-en="Watch YouTube, VK Video or a stream and talk">Смотреть YouTube, VK Видео или стрим и разговаривать</p>
+          <p class="a" data-en="<b>Nothing to install.</b> A room opens in the browser, on a computer or a phone. Friends join with a link."><b>Ничего ставить не нужно.</b> Комната открывается в браузере — на компьютере и на телефоне. Друзья заходят по ссылке.</p>
+          <a class="go" href="https://vmeste.red/" data-en="Open vmeste.red">Открыть vmeste.red</a>
         </div>
         <div class="want">
-          <p class="q">Показать друзьям фильм, который лежит у меня на компьютере</p>
-          <p class="a"><b>Нужно приложение для компьютера.</b> Браузер не может сам открыть вашу папку с фильмами и не играет многие файлы. Приложение умеет и отправляет фильм друзьям напрямую.</p>
-          <a class="go" href="#desktop">Приложение для компьютера</a>
+          <p class="q" data-en="Show friends a movie that's on my computer">Показать друзьям фильм, который лежит у меня на компьютере</p>
+          <p class="a" data-en="<b>You need the desktop app.</b> A browser can't open your movie folder on its own and won't play many file formats. The app can, and it sends the movie straight to your friends."><b>Нужно приложение для компьютера.</b> Браузер не может сам открыть вашу папку с фильмами и не играет многие файлы. Приложение умеет и отправляет фильм друзьям напрямую.</p>
+          <a class="go" href="#desktop" data-en="The desktop app">Приложение для компьютера</a>
         </div>
         <div class="want">
-          <p class="q">Смотреть свои фильмы с телевизора или телефона</p>
-          <p class="a"><b>Нужен «Вместе Сервер»</b> на компьютере с фильмами. Он работает в фоне и открывает вашу медиатеку на других устройствах — по ссылке с паролем.</p>
-          <a class="go" href="#server">Как устроен «Вместе Сервер»</a>
+          <p class="q" data-en="Watch my own movies on a TV or phone">Смотреть свои фильмы с телевизора или телефона</p>
+          <p class="a" data-en="<b>You need Vmeste Server</b> on the computer that has the movies. It runs in the background and opens your library on your other devices, through a link with a password."><b>Нужен «Вместе Сервер»</b> на компьютере с фильмами. Он работает в фоне и открывает вашу медиатеку на других устройствах — по ссылке с паролем.</p>
+          <a class="go" href="#server" data-en="How Vmeste Server works">Как устроен «Вместе Сервер»</a>
         </div>
         <div class="want">
-          <p class="q">Смотреть на большом экране</p>
-          <p class="a"><b>Приложение для Android TV.</b> Фильм идёт на телевизоре и управляется пультом, а голос и чат остаются на телефоне.</p>
-          <a class="go" href="#devices">Телефон и телевизор</a>
+          <p class="q" data-en="Watch on a big screen">Смотреть на большом экране</p>
+          <p class="a" data-en="<b>The Android TV app.</b> The movie plays on the TV and you control it with the TV remote, while voice and chat stay on your phone."><b>Приложение для Android TV.</b> Фильм идёт на телевизоре и управляется пультом, а голос и чат остаются на телефоне.</p>
+          <a class="go" href="#devices" data-en="Phone and TV">Телефон и телевизор</a>
         </div>
       </div>
     </section>
 
     <section id="desktop">
-      <h2>Приложение для компьютера</h2>
-      <p class="sec-lead">То же «Вместе», что и в браузере, плюс фильмы с вашего диска.</p>
+      <h2 data-en="The desktop app">Приложение для компьютера</h2>
+      <p class="sec-lead" data-en="The same Vmeste as in the browser, plus movies from your own drive.">То же «Вместе», что и в браузере, плюс фильмы с вашего диска.</p>
       <ul class="facts grid g3">
-        <li><b>Фильмы из вашей папки</b>Файлы mkv, несколько озвучек и субтитры, качество до 1080p. Озвучку можно переключать прямо во время просмотра.</li>
-        <li><b>Ничего не уходит в интернет</b>Фильм идёт друзьям напрямую с вашего компьютера, по зашифрованному соединению. Приложение видит только ту папку, которую вы выбрали.</li>
-        <li><b>Живёт рядом с часами</b>Комната открывается в своём окне. Окно можно закрыть — фильм продолжит идти у друзей, а значок останется в трее.</li>
+        <li data-en="<b>Movies from your folder</b>MKV files, several audio tracks and subtitles, up to 1080p. You can switch the audio track while you watch."><b>Фильмы из вашей папки</b>Файлы mkv, несколько озвучек и субтитры, качество до 1080p. Озвучку можно переключать прямо во время просмотра.</li>
+        <li data-en="<b>Nothing is uploaded</b>The movie goes straight from your computer to your friends over an encrypted connection. The app sees only the folder you chose."><b>Ничего не уходит в интернет</b>Фильм идёт друзьям напрямую с вашего компьютера, по зашифрованному соединению. Приложение видит только ту папку, которую вы выбрали.</li>
+        <li data-en="<b>Lives next to the clock</b>The room opens in its own window. You can close it: the movie keeps playing for your friends, and the icon stays in the tray."><b>Живёт рядом с часами</b>Комната открывается в своём окне. Окно можно закрыть — фильм продолжит идти у друзей, а значок останется в трее.</li>
       </ul>
       <div class="grid g3">
         <div class="card" id="card-mac">
           <h3>Mac</h3>
-          <p>macOS 13 и новее</p>
+          <p data-en="macOS 13 or later">macOS 13 и новее</p>
           <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-AppleSilicon.dmg">Apple Silicon (M1–M5)</a>
           <a class="btn alt" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-Intel.dmg">Intel</a>
           <details>
-            <summary>Какой у меня Mac?</summary>
-            <p>Меню Apple → «Об этом Mac». Если написано «Чип: Apple M…» — это Apple Silicon. Если «Процессор: Intel…» — Intel.</p>
+            <summary data-en="Which Mac do I have?">Какой у меня Mac?</summary>
+            <p data-en="Apple menu → “About This Mac”. If it says “Chip: Apple M…”, it's Apple Silicon. If it says “Processor: Intel…”, it's Intel.">Меню Apple → «Об этом Mac». Если написано «Чип: Apple M…» — это Apple Silicon. Если «Процессор: Intel…» — Intel.</p>
           </details>
           <details>
-            <summary>Как установить</summary>
+            <summary data-en="How to install">Как установить</summary>
             <ol>
-              <li>Откройте скачанный файл <b>.dmg</b> и перетащите «Вместе» в «Программы».</li>
-              <li>Запустите и выберите папку с фильмами.</li>
-              <li>Значок дивана появится в строке меню.</li>
+              <li data-en="Open the downloaded <b>.dmg</b> file and drag Vmeste into Applications.">Откройте скачанный файл <b>.dmg</b> и перетащите «Вместе» в «Программы».</li>
+              <li data-en="Launch it and choose the folder with your movies.">Запустите и выберите папку с фильмами.</li>
+              <li data-en="A sofa icon appears in the menu bar.">Значок дивана появится в строке меню.</li>
             </ol>
           </details>
         </div>
         <div class="card" id="card-windows">
           <h3>Windows</h3>
-          <p>Windows 10 и 11, 64-бит</p>
-          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-Setup.exe">Скачать установщик</a>
-          <a class="btn alt" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-windows.zip">Без установки (zip)</a>
+          <p data-en="Windows 10 and 11, 64-bit">Windows 10 и 11, 64-бит</p>
+          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-Setup.exe" data-en="Download the installer">Скачать установщик</a>
+          <a class="btn alt" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-windows.zip" data-en="Portable version (zip)">Без установки (zip)</a>
           <details>
-            <summary>Как установить</summary>
+            <summary data-en="How to install">Как установить</summary>
             <ol>
-              <li>Запустите <b>Vmeste-Setup.exe</b>.</li>
-              <li>Если появится «Система Windows защитила ваш компьютер», нажмите «Подробнее» → «Выполнить в любом случае».</li>
-              <li>Выберите папку с фильмами. Если брандмауэр спросит про доступ к сети — разрешите.</li>
+              <li data-en="Run <b>Vmeste-Setup.exe</b>.">Запустите <b>Vmeste-Setup.exe</b>.</li>
+              <li data-en="If you see “Windows protected your PC”, click “More info” → “Run anyway”.">Если появится «Система Windows защитила ваш компьютер», нажмите «Подробнее» → «Выполнить в любом случае».</li>
+              <li data-en="Choose the folder with your movies. If the firewall asks about network access, allow it.">Выберите папку с фильмами. Если брандмауэр спросит про доступ к сети — разрешите.</li>
             </ol>
           </details>
         </div>
         <div class="card" id="card-linux">
-          <h3>Ubuntu и Linux</h3>
-          <p>Ubuntu 22.04+, Debian 12+, 64-бит</p>
-          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/vmeste_amd64.deb">Скачать .deb</a>
-          <a class="btn alt" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-x86_64.AppImage">AppImage для других систем</a>
+          <h3 data-en="Ubuntu and Linux">Ubuntu и Linux</h3>
+          <p data-en="Ubuntu 22.04+, Debian 12+, 64-bit">Ubuntu 22.04+, Debian 12+, 64-бит</p>
+          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/vmeste_amd64.deb" data-en="Download .deb">Скачать .deb</a>
+          <a class="btn alt" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-x86_64.AppImage" data-en="AppImage for other distros">AppImage для других систем</a>
           <details>
-            <summary>Как установить</summary>
+            <summary data-en="How to install">Как установить</summary>
             <ol>
               <li><code>sudo apt install ./vmeste_amd64.deb</code></li>
-              <li>Или AppImage: <code>chmod +x Vmeste-x86_64.AppImage</code> и запустить.</li>
+              <li data-en="Or the AppImage: <code>chmod +x Vmeste-x86_64.AppImage</code>, then run it.">Или AppImage: <code>chmod +x Vmeste-x86_64.AppImage</code> и запустить.</li>
             </ol>
           </details>
         </div>
@@ -224,106 +262,168 @@
 
     <section id="server">
       <div id="card-server"></div>
-      <h2>«Вместе Сервер»</h2>
-      <p class="sec-lead">Небольшая программа для компьютера, на котором лежат фильмы. Нужна, когда смотреть хочется не за ним, а с дивана.</p>
+      <h2 data-en="Vmeste Server">«Вместе Сервер»</h2>
+      <p class="sec-lead" data-en="A small program for the computer that holds your movies. It's for when you'd rather watch from the couch than at the desk.">Небольшая программа для компьютера, на котором лежат фильмы. Нужна, когда смотреть хочется не за ним, а с дивана.</p>
       <div class="versus grid g2">
-        <div><b>Приложение</b>Вы сидите за компьютером с фильмами и смотрите с него. Фильм включаете сами, в окне комнаты.</div>
-        <div><b>Сервер</b>Компьютер просто включён и стоит в стороне. Фильм выбираете с телевизора, телефона или другого компьютера.</div>
+        <div data-en="<b>The app</b>You sit at the computer that has the movies and watch on it. You start the movie yourself, in the room's window."><b>Приложение</b>Вы сидите за компьютером с фильмами и смотрите с него. Фильм включаете сами, в окне комнаты.</div>
+        <div data-en="<b>The server</b>The computer is just switched on, somewhere out of the way. You pick the movie from a TV, a phone or another computer."><b>Сервер</b>Компьютер просто включён и стоит в стороне. Фильм выбираете с телевизора, телефона или другого компьютера.</div>
       </div>
       <ol class="steps grid g3">
-        <li><b>Поставьте на компьютер с фильмами</b>Выберите папки и задайте пароль. Окно можно закрыть — программа останется в трее.</li>
-        <li><b>Скопируйте ссылку</b>Она выглядит так: <code>vmeste://lib/…</code>. Берётся из окна программы или из значка в трее.</li>
-        <li><b>Вставьте её во «Вместе»</b>На телевизоре, телефоне или в браузере — в поле для кода комнаты. Введите пароль, и появится список фильмов.</li>
+        <li data-en="<b>Install it on the computer with your movies</b>Choose the folders and set a password. You can close the window: the program stays in the tray."><b>Поставьте на компьютер с фильмами</b>Выберите папки и задайте пароль. Окно можно закрыть — программа останется в трее.</li>
+        <li data-en="<b>Copy the link</b>It looks like this: <code>vmeste://lib/…</code>. You'll find it in the program's window or under its tray icon."><b>Скопируйте ссылку</b>Она выглядит так: <code>vmeste://lib/…</code>. Берётся из окна программы или из значка в трее.</li>
+        <li data-en="<b>Paste it into Vmeste</b>On a TV, a phone or in the browser, into the room code field. Enter the password and your movies appear."><b>Вставьте её во «Вместе»</b>На телевизоре, телефоне или в браузере — в поле для кода комнаты. Введите пароль, и появится список фильмов.</li>
       </ol>
       <div class="grid files">
         <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/VmesteServer-AppleSilicon.dmg">Mac (M1–M5)</a>
-        <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/VmesteServer-Intel.dmg">Mac с Intel</a>
+        <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/VmesteServer-Intel.dmg" data-en="Intel Mac">Mac с Intel</a>
         <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/VmesteServer-Setup.exe">Windows</a>
         <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/vmeste-server_amd64.deb">Linux (.deb)</a>
         <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/VmesteServer-x86_64.AppImage">Linux (AppImage)</a>
       </div>
-      <p class="small">Компьютер должен быть включён и подключён к интернету. Фильмы остаются на нём: они идут к вам напрямую, а в ту же комнату можно позвать друзей.</p>
+      <p class="small" data-en="The computer has to be on and connected to the internet. The movies stay on it: they come straight to you, and you can invite friends into the same room.">Компьютер должен быть включён и подключён к интернету. Фильмы остаются на нём: они идут к вам напрямую, а в ту же комнату можно позвать друзей.</p>
       <details>
-        <summary>Установка на Linux</summary>
-        <p><code>sudo apt install ./vmeste-server_amd64.deb</code> (Ubuntu 22.04+, Debian 12+) или AppImage: <code>chmod +x VmesteServer-x86_64.AppImage</code> и запустить. Нужен рабочий стол (GNOME, KDE и другие). Если значка в трее не видно, снова откройте «Вместе Сервер» из меню приложений — появятся настройки.</p>
+        <summary data-en="Installing on Linux">Установка на Linux</summary>
+        <p data-en="<code>sudo apt install ./vmeste-server_amd64.deb</code> (Ubuntu 22.04+, Debian 12+), or the AppImage: <code>chmod +x VmesteServer-x86_64.AppImage</code>, then run it. It needs a desktop (GNOME, KDE or another). If you can't see the tray icon, open Vmeste Server from the applications menu again and its settings will appear."><code>sudo apt install ./vmeste-server_amd64.deb</code> (Ubuntu 22.04+, Debian 12+) или AppImage: <code>chmod +x VmesteServer-x86_64.AppImage</code> и запустить. Нужен рабочий стол (GNOME, KDE и другие). Если значка в трее не видно, снова откройте «Вместе Сервер» из меню приложений — появятся настройки.</p>
       </details>
     </section>
 
     <section id="devices">
-      <h2>Телефон и телевизор</h2>
-      <p class="sec-lead">На телефоне «Вместе» работает и в браузере. Приложение удобнее тем, что ссылки-приглашения открываются сразу в нём.</p>
+      <h2 data-en="Phone and TV">Телефон и телевизор</h2>
+      <p class="sec-lead" data-en="On a phone, Vmeste works in the browser too. The app is handier because invite links open straight in it.">На телефоне «Вместе» работает и в браузере. Приложение удобнее тем, что ссылки-приглашения открываются сразу в нём.</p>
       <div class="grid g3">
         <div class="card" id="card-android">
           <h3>Android</h3>
-          <p>Android 8 и новее. Комната, голос и чат на телефоне.</p>
-          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste.apk">Скачать APK</a>
+          <p data-en="Android 8 or later. The room, voice and chat on your phone.">Android 8 и новее. Комната, голос и чат на телефоне.</p>
+          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste.apk" data-en="Download APK">Скачать APK</a>
           <details>
-            <summary>Как установить</summary>
+            <summary data-en="How to install">Как установить</summary>
             <ol>
-              <li>Откройте скачанный <b>Vmeste.apk</b>.</li>
-              <li>Если Android попросит, разрешите установку из этого источника и вернитесь назад.</li>
-              <li>При первом запуске разрешите микрофон — он нужен для голоса.</li>
+              <li data-en="Open the downloaded <b>Vmeste.apk</b>.">Откройте скачанный <b>Vmeste.apk</b>.</li>
+              <li data-en="If Android asks, allow installing from this source, then go back.">Если Android попросит, разрешите установку из этого источника и вернитесь назад.</li>
+              <li data-en="On the first launch, allow the microphone: voice needs it.">При первом запуске разрешите микрофон — он нужен для голоса.</li>
             </ol>
           </details>
         </div>
         <div class="card" id="card-tv">
           <h3>Android TV</h3>
-          <p>Android TV и Google TV: Sony, Philips, TCL, Xiaomi Mi Box, Chromecast с Google TV.</p>
-          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-TV.apk">Скачать APK для ТВ</a>
+          <p data-en="Android TV and Google TV: Sony, Philips, TCL, Xiaomi Mi Box, Chromecast with Google TV.">Android TV и Google TV: Sony, Philips, TCL, Xiaomi Mi Box, Chromecast с Google TV.</p>
+          <a class="btn" href="https://github.com/Tbasor/vmeste-download/releases/latest/download/Vmeste-TV.apk" data-en="Download APK for TV">Скачать APK для ТВ</a>
           <details>
-            <summary>Как установить на телевизор</summary>
+            <summary data-en="How to install on a TV">Как установить на телевизор</summary>
             <ol>
-              <li>На телевизоре установите из Google Play приложение <b>Downloader</b> (или «Send files to TV»).</li>
-              <li>В настройках телевизора разрешите этому приложению установку из неизвестных источников.</li>
-              <li>В Downloader откройте адрес <code>tbasor.github.io/vmeste-download</code> и скачайте «APK для ТВ».</li>
-              <li>«Вместе» появится в списке приложений.</li>
+              <li data-en="On the TV, install the <b>Downloader</b> app from Google Play (or “Send files to TV”).">На телевизоре установите из Google Play приложение <b>Downloader</b> (или «Send files to TV»).</li>
+              <li data-en="In the TV's settings, allow that app to install from unknown sources.">В настройках телевизора разрешите этому приложению установку из неизвестных источников.</li>
+              <li data-en="In Downloader, open <code>tbasor.github.io/vmeste-download</code> and download “APK for TV”.">В Downloader откройте адрес <code>tbasor.github.io/vmeste-download</code> и скачайте «APK для ТВ».</li>
+              <li data-en="Vmeste appears in your list of apps.">«Вместе» появится в списке приложений.</li>
             </ol>
           </details>
         </div>
         <div class="card" id="card-iphone">
           <h3>iPhone</h3>
-          <p>Пока открывайте vmeste.red в Safari. Приложение сейчас раздаётся по приглашению в TestFlight и скоро появится в App Store.</p>
-          <a class="btn alt" href="https://vmeste.red/">Открыть в браузере</a>
-          <span class="btn off">Скоро в App Store</span>
+          <p data-en="For now, open vmeste.red in Safari. The app is available by invitation through TestFlight and is coming to the App Store soon.">Пока открывайте vmeste.red в Safari. Приложение сейчас раздаётся по приглашению в TestFlight и скоро появится в App Store.</p>
+          <a class="btn alt" href="https://vmeste.red/" data-en="Open in browser">Открыть в браузере</a>
+          <span class="btn off" data-en="Coming soon to the App Store">Скоро в App Store</span>
         </div>
       </div>
     </section>
 
     <section>
-      <p class="note"><b>Ваши файлы остаются у вас.</b> Фильм передаётся друзьям напрямую с вашего компьютера по зашифрованному соединению и не загружается на наш сервер. «Вместе» видит только папки, которые вы выбрали сами.</p>
+      <p class="note" data-en="<b>Your files stay with you.</b> A movie goes straight from your computer to your friends over an encrypted connection and is never uploaded to our server. Vmeste sees only the folders you chose yourself."><b>Ваши файлы остаются у вас.</b> Фильм передаётся друзьям напрямую с вашего компьютера по зашифрованному соединению и не загружается на наш сервер. «Вместе» видит только папки, которые вы выбрали сами.</p>
     </section>
   </main>
 
   <footer>
     <a class="wordmark" href="https://vmeste.red/" style="margin-left:0">Вместе</a><span>vmeste.red</span>
     <span class="sp"></span>
-    <a href="https://vmeste.red/privacy.html">Конфиденциальность</a>
-    <a href="mailto:vmestelabs@gmail.com">Написать нам</a>
+    <a href="https://vmeste.red/privacy.html" data-en="Privacy">Конфиденциальность</a>
+    <a href="mailto:vmestelabs@gmail.com" data-en="Contact us">Написать нам</a>
   </footer>
 </div>
 <script>
+  // Russian or English. The page is written in Russian; each text carries its English next to it,
+  // in data-en, and the few texts this script writes are in T below. The language itself was
+  // chosen by the first script of the page (window.vmesteLang).
+  const R = 'https://github.com/Tbasor/vmeste-download/releases/latest/download/';
+  const T = {
+    ru: {
+      title: document.title, other: 'English', all: 'все версии',
+      macArm: ['Скачать для Mac (M1–M5)', 'macOS 13 и новее', 'у меня Mac с Intel'],
+      macIntel: ['Скачать для Mac (Intel)', 'macOS 13 и новее', 'у меня Mac на M1–M5'],
+      windows: ['Скачать для Windows', 'Windows 10 и 11, 64-бит'],
+      linux: ['Скачать для Ubuntu (.deb)', 'Ubuntu 22.04+, Debian 12+'],
+      android: ['Скачать для Android', 'Android 8 и новее'],
+      tv: ['Скачать для Android TV', 'Android TV и Google TV'],
+      iphone: ['Открыть в браузере', 'Приложение для iPhone скоро появится в App Store'],
+    },
+    en: {
+      title: 'Vmeste — apps for your computer, phone and TV', other: 'Русский', all: 'all versions',
+      macArm: ['Download for Mac (M1–M5)', 'macOS 13 or later', 'I have an Intel Mac'],
+      macIntel: ['Download for Mac (Intel)', 'macOS 13 or later', 'I have an M1–M5 Mac'],
+      windows: ['Download for Windows', 'Windows 10 and 11, 64-bit'],
+      linux: ['Download for Ubuntu (.deb)', 'Ubuntu 22.04+, Debian 12+'],
+      android: ['Download for Android', 'Android 8 or later'],
+      tv: ['Download for Android TV', 'Android TV and Google TV'],
+      iphone: ['Open in browser', 'The iPhone app is coming to the App Store soon'],
+    },
+  };
+  // what the main button offers on each kind of device, and the Mac's other file
+  const FILES = { macArm: 'Vmeste-AppleSilicon.dmg', macIntel: 'Vmeste-Intel.dmg', windows: 'Vmeste-Setup.exe', linux: 'vmeste_amd64.deb', android: 'Vmeste.apk', tv: 'Vmeste-TV.apk', iphone: 'https://vmeste.red/' };
+  const OTHER = { macArm: 'macIntel', macIntel: 'macArm' };
+  let lang = window.vmesteLang || 'ru';
+  let named = !!window.vmesteLangNamed; // the person named the language (here, or in the link that led here)
+  let device = 'macArm';
+
+  function render() {
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    for (const el of document.querySelectorAll('[data-en]')) {
+      if (el.dataset.ru === undefined) el.dataset.ru = el.innerHTML;
+      el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.ru;
+    }
+    const sw = document.getElementById('lang-switch');
+    sw.textContent = t.other;
+    sw.href = '?lang=' + (lang === 'en' ? 'ru' : 'en');
+    // the main button: the file for this device
+    const [label, sub, other] = t[device];
+    const file = FILES[device];
+    document.getElementById('primary').href = /^https:/.test(file) ? file : R + file;
+    document.getElementById('primary-label').textContent = label;
+    document.getElementById('sub').innerHTML = sub + (other ? ` · <a id="other-arch" href="${R + FILES[OTHER[device]]}">${other}</a>` : '') + ` · <a href="#all">${t.all}</a>`;
+    // a language the person named goes along to the site (it speaks both too)
+    for (const a of document.querySelectorAll('a[href^="https://vmeste.red/"]')) {
+      const u = new URL(a.href);
+      if (named) u.searchParams.set('lang', lang);
+      a.href = u.href;
+    }
+    document.documentElement.classList.remove('lang-wait');
+  }
+
+  document.getElementById('lang-switch').addEventListener('click', (e) => {
+    e.preventDefault();
+    lang = lang === 'en' ? 'ru' : 'en';
+    named = true;
+    try {
+      localStorage.setItem('wt-lang', lang);
+    } catch {}
+    render();
+  });
+
   // The main button offers the file for this device. Mac: Apple Silicon by default (Safari can't tell
   // the chip; Chrome and Edge can), Windows: the installer, Linux: .deb, Android: the APK.
   // An iPhone has nothing to download yet, so its main button opens the site.
   (async () => {
-    const R = 'https://github.com/Tbasor/vmeste-download/releases/latest/download/';
     const ua = navigator.userAgent;
-    const set = (file, label, sub) => {
-      const a = document.getElementById('primary');
-      a.href = /^(#|https:)/.test(file) ? file : R + file;
-      document.getElementById('primary-label').textContent = label;
-      if (sub !== undefined) document.getElementById('sub').innerHTML = sub;
-    };
-    const all = ' · <a href="#all">все версии</a>';
-    if (/Android/i.test(ua) && /\bTV\b|AFT|BRAVIA|GoogleTV|SMART-TV|Android TV/i.test(ua)) return set('Vmeste-TV.apk', 'Скачать для Android TV', 'Android TV и Google TV' + all);
-    if (/Android/i.test(ua)) return set('Vmeste.apk', 'Скачать для Android', 'Android 8 и новее' + all);
-    if (/iPhone|iPad|iPod/i.test(ua)) {
+    if (/Android/i.test(ua) && /\bTV\b|AFT|BRAVIA|GoogleTV|SMART-TV|Android TV/i.test(ua)) device = 'tv';
+    else if (/Android/i.test(ua)) device = 'android';
+    else if (/iPhone|iPad|iPod/i.test(ua)) {
+      device = 'iphone';
       document.getElementById('second').style.display = 'none';
       document.getElementById('primary').querySelector('svg').style.display = 'none';
-      return set('https://vmeste.red/', 'Открыть в браузере', 'Приложение для iPhone скоро появится в App Store' + all);
-    }
-    if (/Windows/i.test(ua)) return set('Vmeste-Setup.exe', 'Скачать для Windows', 'Windows 10 и 11, 64-бит' + all);
-    if (/Linux|X11/i.test(ua) && !/Mac/i.test(ua)) return set('vmeste_amd64.deb', 'Скачать для Ubuntu (.deb)', 'Ubuntu 22.04+, Debian 12+' + all);
+    } else if (/Windows/i.test(ua)) device = 'windows';
+    else if (/Linux|X11/i.test(ua) && !/Mac/i.test(ua)) device = 'linux';
+    render();
+    if (device !== 'macArm') return;
     let arch = null;
     try {
       const d = await navigator.userAgentData?.getHighEntropyValues?.(['architecture']);
@@ -339,10 +439,8 @@
       } catch {}
     }
     if (arch === 'x86') {
-      set('Vmeste-Intel.dmg', 'Скачать для Mac (Intel)');
-      const o = document.getElementById('other-arch');
-      o.href = R + 'Vmeste-AppleSilicon.dmg';
-      o.textContent = 'у меня Mac на M1–M5';
+      device = 'macIntel';
+      render();
     }
   })();
 </script>
