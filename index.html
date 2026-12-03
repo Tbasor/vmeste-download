@@ -320,9 +320,9 @@
         </div>
         <div class="card" id="card-iphone">
           <h3>iPhone</h3>
-          <p data-en="For now, open vmeste.red in Safari. The app is available by invitation through TestFlight and is coming to the App Store soon.">Пока открывайте vmeste.red в Safari. Приложение сейчас раздаётся по приглашению в TestFlight и скоро появится в App Store.</p>
+          <p data-en="iOS 17 or later. The room, voice and chat on your phone. Or simply open vmeste.red in Safari.">iOS 17 и новее. Комната, голос и чат на телефоне. Можно и без приложения: откройте vmeste.red в Safari.</p>
+          <a class="btn" href="https://apps.apple.com/app/id6838442620" data-en="Get it on the App Store">Скачать в App Store</a>
           <a class="btn alt" href="https://vmeste.red/" data-en="Open in browser">Открыть в браузере</a>
-          <span class="btn off" data-en="Coming soon to the App Store">Скоро в App Store</span>
         </div>
       </div>
     </section>
@@ -354,7 +354,7 @@
       server: '«Вместе Сервер»', what: 'зачем нужен «Вместе Сервер»',
       android: ['Скачать для Android', 'Android 8 и новее'],
       tv: ['Скачать для Android TV', 'Android TV и Google TV'],
-      iphone: ['Открыть в браузере', 'Приложение для iPhone скоро появится в App Store'],
+      iphone: ['Скачать в App Store', 'iOS 17 и новее'],
     },
     en: {
       title: 'Vmeste — apps for your computer, phone and TV', other: 'Русский', all: 'all versions',
@@ -365,11 +365,11 @@
       server: 'Vmeste Server', what: 'what Vmeste Server is for',
       android: ['Download for Android', 'Android 8 or later'],
       tv: ['Download for Android TV', 'Android TV and Google TV'],
-      iphone: ['Open in browser', 'The iPhone app is coming to the App Store soon'],
+      iphone: ['Get it on the App Store', 'iOS 17 or later'],
     },
   };
   // what the main button offers on each kind of device, and the Mac's other file
-  const FILES = { macArm: 'Vmeste-AppleSilicon.dmg', macIntel: 'Vmeste-Intel.dmg', windows: 'Vmeste-Setup.exe', linux: 'vmeste_amd64.deb', android: 'Vmeste.apk', tv: 'Vmeste-TV.apk', iphone: 'https://vmeste.red/' };
+  const FILES = { macArm: 'Vmeste-AppleSilicon.dmg', macIntel: 'Vmeste-Intel.dmg', windows: 'Vmeste-Setup.exe', linux: 'vmeste_amd64.deb', android: 'Vmeste.apk', tv: 'Vmeste-TV.apk', iphone: 'https://apps.apple.com/app/id6838442620' };
   const OTHER = { macArm: 'macIntel', macIntel: 'macArm' };
   // on a computer the second button is «Вместе Сервер» for it (elsewhere: open the site)
   const SERVER = { macArm: 'VmesteServer-AppleSilicon.dmg', macIntel: 'VmesteServer-Intel.dmg', windows: 'VmesteServer-Setup.exe', linux: 'vmeste-server_amd64.deb' };
@@ -420,7 +420,7 @@
 
   // The main button offers the file for this device. Mac: Apple Silicon by default (Safari can't tell
   // the chip; Chrome and Edge can), Windows: the installer, Linux: .deb, Android: the APK.
-  // An iPhone has nothing to download yet, so its main button opens the site.
+  // An iPhone: the App Store (its own button, no file to download).
   (async () => {
     const ua = navigator.userAgent;
     if (/Android/i.test(ua) && /\bTV\b|AFT|BRAVIA|GoogleTV|SMART-TV|Android TV/i.test(ua)) device = 'tv';
